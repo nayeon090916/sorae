@@ -106,9 +106,9 @@
     <!-- 상단 헤더 영역 -->
     <header class="sticky top-0 z-50 bg-[#E8DAC3]/90 backdrop-blur-md border-b border-[#C4B295]">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 sm:py-0 sm:h-16 gap-3 sm:gap-0">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 md:py-0 md:h-16 gap-3 md:gap-0">
                 
-                <!-- 로고 -->
+                <!-- 로고 & 모바일용 인증 영역 -->
                 <div class="flex items-center justify-between">
                     <a href="#" onclick="switchTab('home'); return false;" class="flex items-center gap-2.5 group">
                         <div class="w-9 h-9 rounded-xl bg-hanji-crimson text-[#FAF5EB] flex items-center justify-center shadow-sm border border-[#231B16]/20 group-hover:scale-105 transition-transform">
@@ -116,20 +116,26 @@
                         </div>
                         <span class="text-xl font-serif font-bold tracking-tight text-[#231B16]">말투 <span class="text-hanji-crimson">탐험대</span></span>
                     </a>
+                    <!-- 모바일 화면용 로그인/회원가입 영역 -->
+                    <div id="auth-area-mobile" class="flex md:hidden items-center gap-2"></div>
                 </div>
 
-                <!-- 메뉴 탭 ([홈/체험하기], [재미있는 유래], [방언 퀴즈]) -->
-                <nav class="flex items-center p-1 bg-[#D4C2A5]/60 rounded-xl border border-[#C4B295] w-full sm:w-auto overflow-x-auto no-scrollbar">
-                    <button id="tab-home" onclick="switchTab('home')" class="tab-btn flex-1 sm:flex-none whitespace-nowrap px-4 py-2 rounded-lg text-sm font-bold transition-all bg-[#FAF5EB] text-[#231B16] shadow-sm border border-[#231B16]/15">
-                        🏠 홈/체험하기
-                    </button>
-                    <button id="tab-origin" onclick="switchTab('origin')" class="tab-btn flex-1 sm:flex-none whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold text-[#5C4A3D] hover:text-[#231B16] transition-all">
-                        📜 재미있는 유래
-                    </button>
-                    <button id="tab-quiz" onclick="switchTab('quiz')" class="tab-btn flex-1 sm:flex-none whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold text-[#5C4A3D] hover:text-[#231B16] transition-all">
-                        🎯 방언 퀴즈
-                    </button>
-                </nav>
+                <!-- 메뉴 탭 ([홈/체험하기], [재미있는 유래], [방언 퀴즈]) + 데스크톱 인증 영역 -->
+                <div class="flex items-center justify-between md:justify-end gap-3 w-full md:w-auto">
+                    <nav class="flex items-center p-1 bg-[#D4C2A5]/60 rounded-xl border border-[#C4B295] w-full md:w-auto overflow-x-auto no-scrollbar">
+                        <button id="tab-home" onclick="switchTab('home')" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-4 py-2 rounded-lg text-sm font-bold transition-all bg-[#FAF5EB] text-[#231B16] shadow-sm border border-[#231B16]/15">
+                            🏠 홈/체험하기
+                        </button>
+                        <button id="tab-origin" onclick="switchTab('origin')" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold text-[#5C4A3D] hover:text-[#231B16] transition-all">
+                            📜 재미있는 유래
+                        </button>
+                        <button id="tab-quiz" onclick="switchTab('quiz')" class="tab-btn flex-1 md:flex-none whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold text-[#5C4A3D] hover:text-[#231B16] transition-all">
+                            🎯 방언 퀴즈
+                        </button>
+                    </nav>
+                    <!-- 데스크톱 화면용 로그인/회원가입 영역 -->
+                    <div id="auth-area-desktop" class="hidden md:flex items-center gap-2 shrink-0"></div>
+                </div>
             </div>
         </div>
     </header>
@@ -137,7 +143,7 @@
     <!-- 메인 콘텐츠 영역 -->
     <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8 relative z-10">
 
-        <!-- 인트로 배너 (첨부 이미지 '한글날 이야기' 현판 스타일) -->
+        <!-- 인트로 배너 -->
         <section class="text-center space-y-4 py-2">
             <p class="font-serif font-bold text-sm sm:text-base text-[#231B16] tracking-widest">
                 우리 말과 글을 지키는 소중한 여정
@@ -190,12 +196,244 @@
         </div>
     </footer>
 
+    <!-- 로그인 / 회원가입 모달 -->
+    <div id="auth-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="w-full max-w-md hanji-frame p-6 sm:p-8 relative animate-fade-in">
+            <!-- 닫기 버튼 -->
+            <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-[#5C4A3D] hover:text-hanji-crimson font-bold text-xl leading-none p-1">
+                ✕
+            </button>
+
+            <!-- 모달 탭 전환 (로그인 / 회원가입) -->
+            <div class="flex border-b border-[#C4B295] mb-6">
+                <button id="modal-tab-login" onclick="switchAuthModalTab('login')" class="flex-1 pb-2.5 font-serif font-bold text-base border-b-2 border-hanji-crimson text-hanji-crimson transition-colors">
+                    로그인
+                </button>
+                <button id="modal-tab-signup" onclick="switchAuthModalTab('signup')" class="flex-1 pb-2.5 font-serif font-bold text-base border-b-2 border-transparent text-[#5C4A3D] hover:text-[#231B16] transition-colors">
+                    회원가입
+                </button>
+            </div>
+
+            <!-- 로그인 폼 -->
+            <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-serif font-bold text-[#231B16] mb-1">아이디 (ID)</label>
+                    <input type="text" id="login-id" required placeholder="아이디를 입력하세요"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-[#C4B295] bg-white focus:outline-none focus:border-hanji-crimson text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-serif font-bold text-[#231B16] mb-1">비밀번호 (PW)</label>
+                    <input type="password" id="login-pw" required placeholder="비밀번호를 입력하세요"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-[#C4B295] bg-white focus:outline-none focus:border-hanji-crimson text-sm">
+                </div>
+                <button type="submit" id="btn-login-submit" class="w-full py-3 rounded-xl bg-[#231B16] hover:bg-hanji-crimson text-[#FAF5EB] font-serif font-bold text-sm transition-colors shadow-sm">
+                    로그인하기
+                </button>
+            </form>
+
+            <!-- 회원가입 폼 -->
+            <form id="form-signup" onsubmit="handleSignup(event)" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-xs font-serif font-bold text-[#231B16] mb-1">이름</label>
+                    <input type="text" id="signup-name" required placeholder="이름을 입력하세요"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-[#C4B295] bg-white focus:outline-none focus:border-hanji-crimson text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-serif font-bold text-[#231B16] mb-1">아이디 (ID)</label>
+                    <input type="text" id="signup-id" required placeholder="사용할 아이디를 입력하세요"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-[#C4B295] bg-white focus:outline-none focus:border-hanji-crimson text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-serif font-bold text-[#231B16] mb-1">비밀번호 (PW)</label>
+                    <input type="password" id="signup-pw" required placeholder="비밀번호를 입력하세요"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-[#C4B295] bg-white focus:outline-none focus:border-hanji-crimson text-sm">
+                </div>
+                <button type="submit" id="btn-signup-submit" class="w-full py-3 rounded-xl bg-hanji-crimson hover:bg-[#991B1B] text-[#FAF5EB] font-serif font-bold text-sm transition-colors shadow-sm">
+                    가입 완료하기
+                </button>
+            </form>
+
+            <p id="auth-error-msg" class="mt-3 text-xs text-center text-hanji-crimson font-semibold hidden"></p>
+        </div>
+    </div>
+
     <!-- 커스텀 알림 토스트 (alert() 대체용) -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#231B16] text-[#FAF5EB] px-5 py-3 rounded-xl text-sm font-semibold shadow-lg border border-[#C4B295]/40 opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2">
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#231B16] text-[#FAF5EB] px-5 py-3 rounded-xl text-sm font-semibold shadow-lg border border-[#C4B295]/40 opacity-0 pointer-events-none transition-all duration-300 z-[120] flex items-center gap-2">
         <span id="toast-message">알림 메시지</span>
     </div>
 
     <script>
+        // ==========================================
+        // 0. 구글 Apps Script 웹 앱 URL 설정 (여기에 배포 URL을 붙여넣으세요!)
+        // ==========================================
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxcQ9D5ZRqrg9GHxjAnmbsE2qz16KiYSGBaBkRN7CxIFqa-SJUmXrP3GvCUpfkirD8F9A/exec';
+
+        let currentUser = JSON.parse(localStorage.getItem('maltu_user') || 'null');
+
+        // 인증 UI 렌더링 (헤더)
+        function renderAuthArea() {
+            const desktop = document.getElementById('auth-area-desktop');
+            const mobile = document.getElementById('auth-area-mobile');
+
+            let html = '';
+            if (currentUser) {
+                html = `
+                    <span class="text-xs font-serif font-bold text-[#231B16] bg-[#FAF5EB] px-2.5 py-1.5 rounded-lg border border-[#C4B295]">
+                        👋 ${currentUser.name}님
+                    </span>
+                    <button onclick="logout()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#231B16] text-[#FAF5EB] hover:bg-hanji-crimson transition-colors">
+                        로그아웃
+                    </button>
+                `;
+            } else {
+                html = `
+                    <button onclick="openAuthModal('login')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#FAF5EB] text-[#231B16] border border-[#231B16]/25 hover:bg-[#D4C2A5]/60 transition-colors">
+                        로그인
+                    </button>
+                    <button onclick="openAuthModal('signup')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-hanji-crimson text-[#FAF5EB] hover:bg-[#991B1B] transition-colors">
+                        회원가입
+                    </button>
+                `;
+            }
+            if (desktop) desktop.innerHTML = html;
+            if (mobile) mobile.innerHTML = html;
+        }
+
+        function openAuthModal(tab = 'login') {
+            const modal = document.getElementById('auth-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            switchAuthModalTab(tab);
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            hideAuthError();
+        }
+
+        function switchAuthModalTab(tab) {
+            const loginForm = document.getElementById('form-login');
+            const signupForm = document.getElementById('form-signup');
+            const loginTabBtn = document.getElementById('modal-tab-login');
+            const signupTabBtn = document.getElementById('modal-tab-signup');
+            hideAuthError();
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+                loginTabBtn.className = 'flex-1 pb-2.5 font-serif font-bold text-base border-b-2 border-hanji-crimson text-hanji-crimson transition-colors';
+                signupTabBtn.className = 'flex-1 pb-2.5 font-serif font-bold text-base border-b-2 border-transparent text-[#5C4A3D] hover:text-[#231B16] transition-colors';
+            } else {
+                loginForm.classList.add('hidden');
+                signupForm.classList.remove('hidden');
+                signupTabBtn.className = 'flex-1 pb-2.5 font-serif font-bold text-base border-b-2 border-hanji-crimson text-hanji-crimson transition-colors';
+                loginTabBtn.className = 'flex-1 pb-2.5 font-serif font-bold text-base border-b-2 border-transparent text-[#5C4A3D] hover:text-[#231B16] transition-colors';
+            }
+        }
+
+        function showAuthError(msg) {
+            const el = document.getElementById('auth-error-msg');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        function hideAuthError() {
+            const el = document.getElementById('auth-error-msg');
+            el.classList.add('hidden');
+        }
+
+        // 회원가입 처리 (구글 시트 연동)
+        async function handleSignup(e) {
+            e.preventDefault();
+            hideAuthError();
+
+            if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('여기에_배포한')) {
+                showAuthError('HTML 코드의 APPS_SCRIPT_URL을 배포한 웹 앱 URL로 설정해 주세요.');
+                return;
+            }
+
+            const name = document.getElementById('signup-name').value.trim();
+            const id = document.getElementById('signup-id').value.trim();
+            const pw = document.getElementById('signup-pw').value.trim();
+            const btn = document.getElementById('btn-signup-submit');
+
+            btn.disabled = true;
+            btn.textContent = '가입 처리 중...';
+
+            try {
+                const res = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'signup', id, pw, name })
+                });
+                const result = await res.json();
+
+                if (result.success) {
+                    showToast('회원가입이 완료되었습니다! 로그인해 주세요.');
+                    document.getElementById('form-signup').reset();
+                    switchAuthModalTab('login');
+                    document.getElementById('login-id').value = id;
+                } else {
+                    showAuthError(result.message || '회원가입에 실패했습니다.');
+                }
+            } catch (err) {
+                showAuthError('서버 연결에 실패했습니다. Apps Script 배포 설정을 확인해 주세요.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '가입 완료하기';
+            }
+        }
+
+        // 로그인 처리 (구글 시트 연동)
+        async function handleLogin(e) {
+            e.preventDefault();
+            hideAuthError();
+
+            if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('여기에_배포한')) {
+                showAuthError('HTML 코드의 APPS_SCRIPT_URL을 배포한 웹 앱 URL로 설정해 주세요.');
+                return;
+            }
+
+            const id = document.getElementById('login-id').value.trim();
+            const pw = document.getElementById('login-pw').value.trim();
+            const btn = document.getElementById('btn-login-submit');
+
+            btn.disabled = true;
+            btn.textContent = '로그인 중...';
+
+            try {
+                const res = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'login', id, pw })
+                });
+                const result = await res.json();
+
+                if (result.success) {
+                    currentUser = result.user;
+                    localStorage.setItem('maltu_user', JSON.stringify(currentUser));
+                    renderAuthArea();
+                    closeAuthModal();
+                    document.getElementById('form-login').reset();
+                    showToast(`${currentUser.name}님, 환영합니다!`);
+                } else {
+                    showAuthError(result.message || '아이디 또는 비밀번호를 확인해 주세요.');
+                }
+            } catch (err) {
+                showAuthError('서버 연결에 실패했습니다. Apps Script 배포 설정을 확인해 주세요.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '로그인하기';
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('maltu_user');
+            renderAuthArea();
+            showToast('로그아웃되었습니다.');
+        }
+
         // ==========================================
         // 1. 표준어 vs 방언 샘플 데이터 (JSON 배열 형태)
         // ==========================================
@@ -376,7 +614,7 @@
             }
         ];
 
-        // 지역별 디자인 테마 메타데이터 (한지/먹색/전통 오방색 계열로 톤다운)
+        // 지역별 디자인 테마 메타데이터
         const REGION_META = {
             "전체": { id: 'all', emoji: '🇰🇷', activeClass: 'bg-[#231B16] text-[#FAF5EB] border-[#231B16] shadow-md', cardAccent: 'from-[#FAF5EB] to-[#F3EADF] border-[#D4C2A5]', badgeBg: 'bg-[#E8DAC3] text-[#231B16]', slogan: '전국 5개 지역의 개성 넘치는 방언을 한눈에 만나보세요!' },
             "경상도": { id: 'gyeongsang', emoji: '🌊', activeClass: 'bg-[#1E3A5F] text-[#FAF5EB] border-[#1E3A5F] shadow-md', cardAccent: 'from-[#FAF5EB] to-[#EBF1F6] border-[#C4D3DF]', badgeBg: 'bg-[#DCE6EE] text-[#1E3A5F]', slogan: '무뚝뚝한 듯하지만 정이 넘치는 억양!' },
@@ -391,15 +629,12 @@
         let currentTab = 'home'; // 'home' | 'origin' | 'quiz'
         let currentQuizIdx = 0;
         let quizSelectedOption = null;
-        // 퀴즈 확장 상태 관리 ('start' | 'playing' | 'result' | 'review')
         let quizStage = 'start';
         let quizQuestions = [];
         let quizScore = 0;
         let quizWrongItems = [];
         let quizModeLabel = '전체 지역 랜덤 퀴즈';
-        // 카드별 표준어/방언 토글 상태 (id: 'dialect' | 'standard')
         const cardModeMap = {};
-        // 카드별 유래 아코디언 열림 상태 (id: boolean)
         const cardOriginOpenMap = {};
 
         // ==========================================
@@ -475,9 +710,9 @@
                 const btn = document.getElementById(`tab-${t}`);
                 if (!btn) return;
                 if (t === tab) {
-                    btn.className = 'tab-btn flex-1 sm:flex-none whitespace-nowrap px-4 py-2 rounded-lg text-sm font-bold transition-all bg-[#FAF5EB] text-[#231B16] shadow-sm border border-[#231B16]/15';
+                    btn.className = 'tab-btn flex-1 md:flex-none whitespace-nowrap px-4 py-2 rounded-lg text-sm font-bold transition-all bg-[#FAF5EB] text-[#231B16] shadow-sm border border-[#231B16]/15';
                 } else {
-                    btn.className = 'tab-btn flex-1 sm:flex-none whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold text-[#5C4A3D] hover:text-[#231B16] transition-all';
+                    btn.className = 'tab-btn flex-1 md:flex-none whitespace-nowrap px-4 py-2 rounded-lg text-sm font-semibold text-[#5C4A3D] hover:text-[#231B16] transition-all';
                 }
             });
             if (tab === 'quiz') {
@@ -742,6 +977,7 @@
 
         // 초기화 실행
         window.onload = function() {
+            renderAuthArea();
             renderRegionChips();
             renderMainContent();
         };
